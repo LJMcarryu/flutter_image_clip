@@ -34,6 +34,8 @@ class _PreviewPanel extends StatefulWidget {
 
 class _PreviewPanelState extends State<_PreviewPanel> {
   static const _maxScale = 6.0;
+  static const _shadeRestoreDelay = Duration(milliseconds: 500);
+  static const _shadeFadeDuration = Duration(milliseconds: 150);
 
   _CropPreviewLayout? _layout;
   String? _lastImageKey;
@@ -44,6 +46,8 @@ class _PreviewPanelState extends State<_PreviewPanel> {
   Offset _startLocalFocalPoint = Offset.zero;
   bool _resetOnNextLayout = false;
   bool _restoreInitialCropRegionOnNextLayout = true;
+  Timer? _shadeRestoreTimer;
+  bool _shadeVisible = true;
 
   @override
   void didUpdateWidget(covariant _PreviewPanel oldWidget) {
@@ -59,6 +63,25 @@ class _PreviewPanelState extends State<_PreviewPanel> {
         oldWidget.cropAspectRatio != widget.cropAspectRatio) {
       _resetOnNextLayout = true;
     }
+  }
+
+  void _hideShade() {
+    _shadeRestoreTimer?.cancel();
+    if (_shadeVisible) setState(() => _shadeVisible = false);
+  }
+
+  void _scheduleShadeRestore() {
+    _shadeRestoreTimer?.cancel();
+    _shadeRestoreTimer = Timer(_shadeRestoreDelay, () {
+      if (!mounted) return;
+      setState(() => _shadeVisible = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _shadeRestoreTimer?.cancel();
+    super.dispose();
   }
 
   CropRegion? currentCropRegion({required double cornerRadius}) {
@@ -125,6 +148,7 @@ class _PreviewPanelState extends State<_PreviewPanel> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onScaleStart: (details) {
+                  _hideShade();
                   _startScale = _scale;
                   _startOffset = _offset;
                   _startLocalFocalPoint = details.localFocalPoint;
@@ -158,7 +182,14 @@ class _PreviewPanelState extends State<_PreviewPanel> {
                   });
                   widget.onChanged();
                 },
-                onDoubleTap: () => _resetGestureCrop(notify: true),
+                onScaleEnd: (details) {
+                  _scheduleShadeRestore();
+                },
+                onDoubleTap: () {
+                  _hideShade();
+                  _resetGestureCrop(notify: true);
+                  _scheduleShadeRestore();
+                },
                 child: ClipRect(
                   child: Stack(
                     fit: StackFit.expand,
@@ -185,7 +216,33 @@ class _PreviewPanelState extends State<_PreviewPanel> {
                           ),
                         ),
                       ),
-                      _CropShade(rect: layout.cropRect, theme: widget.theme),
+                      AnimatedOpacity(
+                        key: const ValueKey(
+                          'image_clip_editor_crop_shade_opacity',
+                        ),
+                        opacity: _shadeVisible ? 1.0 : 0.0,
+                        duration: _shadeFadeDuration,
+                        child: _CropShadeOverlay(
+                          rect: layout.cropRect,
+                          theme: widget.theme,
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _CropGridPainter(
+                            layout.cropRect,
+                            widget.theme,
+                          ),
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _CropFramePainter(
+                            layout.cropRect,
+                            widget.theme,
+                          ),
+                        ),
+                      ),
                       Positioned.fromRect(
                         rect: layout.cropRect,
                         child: IgnorePointer(
@@ -194,16 +251,8 @@ class _PreviewPanelState extends State<_PreviewPanel> {
                             value:
                                 '${layout.cropRect.width.round()} x '
                                 '${layout.cropRect.height.round()}',
-                            child: DecoratedBox(
-                              key: const ValueKey(
-                                'image_clip_editor_crop_frame',
-                              ),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: widget.theme.cropBorderColor,
-                                  width: widget.theme.cropBorderWidth,
-                                ),
-                              ),
+                            child: const SizedBox.expand(
+                              key: ValueKey('image_clip_editor_crop_frame'),
                             ),
                           ),
                         ),
@@ -487,6 +536,7 @@ class _PreviewPanelState extends State<_PreviewPanel> {
     if ((nextScale - currentScale).abs() < 0.001) {
       return;
     }
+    _hideShade();
 
     final anchor = focalPoint ?? layout.cropRect.center;
     final focalImagePoint =
@@ -499,6 +549,7 @@ class _PreviewPanelState extends State<_PreviewPanel> {
       _offset = _clampOffset(nextOffset, layout, nextScale, widget.scaleMode);
     });
     widget.onChanged();
+    _scheduleShadeRestore();
   }
 }
 

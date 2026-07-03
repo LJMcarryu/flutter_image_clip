@@ -1,3 +1,11 @@
+# 0.13.0
+
+- 重绘裁剪框四角折角：折角改到边框**外侧**并闭合为完整 L 形，边线加粗（默认 `cropBorderWidth` `1.5`），并为边线、折角与把手加入轻微投影。
+- 新增四条边中点的矩形把手块，宽度跟随折角厚度，长度由新增字段 `ImageClipEditorTheme.cropEdgeHandleLength`（默认 `12`）控制。
+- 新增裁剪框描边相关主题字段：`cropCornerColor`、`cropCornerThickness`（默认 `3`）、`cropCornerLength`（默认 `14`）。
+- 将裁剪框外默认遮罩透明度从 `0.3` 提升到 `#000000` / `0.5` alpha。
+- 交互优化：手势拖动/缩放图片时暗色遮罩淡出，手势结束 `0.5s` 后自动复原，便于对位构图。
+
 # 0.12.0
 
 - 移除裁剪框外遮罩的高斯模糊：删除 `ImageClipEditorTheme.cropShadeBlurSigma` 字段（**破坏性变更**），裁剪框外仅保留 `#000000` / `0.3` alpha 的纯色暗遮罩。

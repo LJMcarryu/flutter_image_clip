@@ -21,11 +21,15 @@ class ImageClipEditorTheme {
     this.accentSurfaceColor = const Color(0xFFD6F1E1),
     this.onAccentColor = const Color(0xFFFFFFFF),
     this.progressColor = const Color(0xFF10B062),
-    this.cropShadeColor = const Color(0x4D000000),
+    this.cropShadeColor = const Color(0x80000000),
     this.cropBorderColor = const Color(0xFFFFFFFF),
+    this.cropCornerColor = const Color(0xFFFFFFFF),
     this.cropGridColor = const Color(0x99FFFFFF),
     this.borderRadius = 8,
-    this.cropBorderWidth = 1,
+    this.cropBorderWidth = 1.5,
+    this.cropCornerThickness = 3,
+    this.cropCornerLength = 14,
+    this.cropEdgeHandleLength = 12,
     this.aspectRatioBorderWidth = 1,
     this.topBarHeight = 56,
     this.bottomBarHeight = 300,
@@ -43,6 +47,9 @@ class ImageClipEditorTheme {
     this.aspectRatioGlyphBorderRadius = 2,
   }) : assert(borderRadius >= 0),
        assert(cropBorderWidth >= 0),
+       assert(cropCornerThickness >= 0),
+       assert(cropCornerLength >= 0),
+       assert(cropEdgeHandleLength >= 0),
        assert(aspectRatioBorderWidth >= 0),
        assert(topBarHeight > 0),
        assert(bottomBarHeight > 0),
@@ -79,7 +86,7 @@ class ImageClipEditorTheme {
         accentSurfaceColor: const Color(0xFF173927),
         onAccentColor: const Color(0xFFFFFFFF),
         progressColor: const Color(0xFF10B062),
-        cropShadeColor: const Color(0x4D000000),
+        cropShadeColor: const Color(0x80000000),
       );
 
   /// Creates a theme from a Flutter [ColorScheme].
@@ -118,8 +125,9 @@ class ImageClipEditorTheme {
       accentSurfaceColor: colorScheme.primaryContainer,
       onAccentColor: colorScheme.onPrimary,
       progressColor: colorScheme.primary,
-      cropShadeColor: const Color(0x4D000000),
+      cropShadeColor: const Color(0x80000000),
       cropBorderColor: dark ? colorScheme.primary : const Color(0xFFFFFFFF),
+      cropCornerColor: dark ? colorScheme.primary : const Color(0xFFFFFFFF),
       cropGridColor: dark
           ? _imageClipColorWithOpacity(colorScheme.primary, 0.62)
           : const Color(0x99FFFFFF),
@@ -183,6 +191,9 @@ class ImageClipEditorTheme {
   /// Crop frame border color.
   final Color cropBorderColor;
 
+  /// Color of the L-shaped corner brackets on the crop frame.
+  final Color cropCornerColor;
+
   /// Crop grid line color.
   final Color cropGridColor;
 
@@ -191,6 +202,15 @@ class ImageClipEditorTheme {
 
   /// Stroke width for the crop frame.
   final double cropBorderWidth;
+
+  /// Stroke thickness of the L-shaped corner brackets.
+  final double cropCornerThickness;
+
+  /// Length of each leg of the L-shaped corner brackets.
+  final double cropCornerLength;
+
+  /// 四条边中点把手矩形块的长度。
+  final double cropEdgeHandleLength;
 
   /// Stroke width for aspect ratio preview glyphs.
   final double aspectRatioBorderWidth;
@@ -258,9 +278,13 @@ class ImageClipEditorTheme {
     Color? progressColor,
     Color? cropShadeColor,
     Color? cropBorderColor,
+    Color? cropCornerColor,
     Color? cropGridColor,
     double? borderRadius,
     double? cropBorderWidth,
+    double? cropCornerThickness,
+    double? cropCornerLength,
+    double? cropEdgeHandleLength,
     double? aspectRatioBorderWidth,
     double? topBarHeight,
     double? bottomBarHeight,
@@ -298,9 +322,13 @@ class ImageClipEditorTheme {
       progressColor: progressColor ?? this.progressColor,
       cropShadeColor: cropShadeColor ?? this.cropShadeColor,
       cropBorderColor: cropBorderColor ?? this.cropBorderColor,
+      cropCornerColor: cropCornerColor ?? this.cropCornerColor,
       cropGridColor: cropGridColor ?? this.cropGridColor,
       borderRadius: borderRadius ?? this.borderRadius,
       cropBorderWidth: cropBorderWidth ?? this.cropBorderWidth,
+      cropCornerThickness: cropCornerThickness ?? this.cropCornerThickness,
+      cropCornerLength: cropCornerLength ?? this.cropCornerLength,
+      cropEdgeHandleLength: cropEdgeHandleLength ?? this.cropEdgeHandleLength,
       aspectRatioBorderWidth:
           aspectRatioBorderWidth ?? this.aspectRatioBorderWidth,
       topBarHeight: topBarHeight ?? this.topBarHeight,

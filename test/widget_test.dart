@@ -337,6 +337,55 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
   });
 
+  testWidgets(
+    'hides the crop shade while dragging and restores after release',
+    (tester) async {
+      await pumpClippingApp(
+        tester,
+        editor: ImageClipEditor(
+          initialImageBytes: _pngBytes(160, 120),
+          initialImageLabel: 'crop-shade-gesture.png',
+          loadSampleOnStart: false,
+        ),
+      );
+      await pumpUntilIdle(tester);
+
+      final shadeOpacityFinder = find.byKey(
+        const ValueKey('image_clip_editor_crop_shade_opacity'),
+      );
+      AnimatedOpacity shadeOpacity() =>
+          tester.widget<AnimatedOpacity>(shadeOpacityFinder);
+
+      expect(shadeOpacityFinder, findsOneWidget);
+      expect(shadeOpacity().opacity, 1.0);
+
+      final center = tester.getCenter(
+        find.byKey(const ValueKey('image_clip_editor_crop_frame')),
+      );
+      final gesture = await tester.startGesture(center);
+      // 单指拖动需超过触摸 slop（约 18px）才会触发 onScaleStart，分两步移动更稳。
+      await gesture.moveBy(const Offset(30, -20));
+      await tester.pump();
+      await gesture.moveBy(const Offset(30, -20));
+      await tester.pump();
+
+      expect(shadeOpacity().opacity, 0.0);
+
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(shadeOpacity().opacity, 0.0);
+
+      await gesture.up();
+      await tester.pump();
+      expect(shadeOpacity().opacity, 0.0);
+
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pump(const Duration(milliseconds: 150));
+
+      expect(shadeOpacity().opacity, 1.0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('matches Figma default mobile chrome metrics', (tester) async {
     await pumpClippingApp(
       tester,
@@ -908,7 +957,7 @@ void main() {
     const theme = ImageClipEditorTheme();
 
     expect(theme.cropBorderColor, const Color(0xFFFFFFFF));
-    expect(theme.cropShadeColor, const Color(0x4D000000));
+    expect(theme.cropShadeColor, const Color(0x80000000));
     expect(theme.previewBackgroundColor, const Color(0xFFF8F9FA));
     expect(theme.imageBackgroundColor, const Color(0xFFF8F9FA));
     expect(theme.surfaceColor, const Color(0xFFFFFFFF));
@@ -969,7 +1018,7 @@ void main() {
       );
 
       expect(theme.cropBorderColor, const Color(0xFFFFFFFF));
-      expect(theme.cropShadeColor, const Color(0x4D000000));
+      expect(theme.cropShadeColor, const Color(0x80000000));
       expect(theme.previewBackgroundColor, const Color(0xFFF8F9FA));
       expect(theme.imageBackgroundColor, const Color(0xFFF8F9FA));
       expect(theme.surfaceColor, const Color(0xFFFFFFFF));
